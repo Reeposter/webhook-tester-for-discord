@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tester wiadomości Discord</title>
+<style>
+  :root {
+    --bg: #1e1f22;
+    --panel: #2b2d31;
+    --panel2: #313338;
+    --text: #dbdee1;
+    --muted: #949ba4;
+    --accent: #5865f2;
+    --accent-hover: #4752c4;
+    --green: #23a55a;
+    --red: #f23f43;
+    --border: #3f4147;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+  h1 {
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    color: var(--muted);
+    margin: 18px 0 6px;
+  }
+  select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    padding: 10px 12px;
+    outline: none;
+    font-family: inherit;
+    flex: 1;
+    min-width: 0;
+  }
+  select:focus { border-color: var(--accent); }
+  button.secondary {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-weight: 500;
+    padding: 10px 14px;
+    white-space: nowrap;
+  }
+  button.secondary:hover { background: var(--panel2); }
+  .checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-row input { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; }
+  #addForm {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 4px 16px 16px;
+    margin-top: 10px;
+  }
+  input[type="text"], input[type="url"], textarea {
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 15px;
+    padding: 10px 12px;
+    outline: none;
+    font-family: inherit;
+  }
+  input:focus, textarea:focus { border-color: var(--accent); }
+  textarea {
+    min-height: 140px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .row { display: flex; gap: 12px; }
+  .row > div { flex: 1; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  details {
+    margin-top: 20px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+  }
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    user-select: none;
+  }
+  details label:first-of-type { margin-top: 12px; }
+  input[type="color"] {
+    width: 48px;
+    height: 40px;
+    padding: 2px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--panel);
+    cursor: pointer;
+  }
+  .toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  button {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 12px 28px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  button:hover { background: var(--accent-hover); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  #status {
+    font-size: 14px;
+    min-height: 20px;
+  }
+  #status.ok { color: var(--green); }
+  #status.err { color: var(--red); }
+  .cheatsheet {
+    margin-top: 32px;
+    font-size: 13px;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  .cheatsheet code {
+    background: var(--panel2);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: var(--text);
+  }
+  .cheatsheet li { margin: 4px 0; }
+  kbd {
+    background: var(--panel2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Tester wiadomości Discord</h1>
+  <div class="subtitle">Manualne wysyłanie wiadomości przez webhooki</div>
+
+  <label for="webhookSelect">Webhook</label>
+  <div class="row">
+    <select id="webhookSelect"></select>
+    <button type="button" class="secondary" id="addWebhookBtn" style="flex: 0 0 auto;">+ Dodaj</button>
+    <button type="button" class="secondary" id="delWebhookBtn" style="flex: 0 0 auto;">Usuń</button>
+  </div>
+  <div id="addForm" hidden>
+    <label for="newName">Nazwa</label>
+    <input type="text" id="newName" placeholder="np. #ogólny, serwer testowy...">
+    <label for="newUrl">Webhook URL</label>
+    <input type="url" id="newUrl" placeholder="https://discord.com/api/webhooks/...">
+    <div class="toolbar" style="margin-top: 14px;">
+      <button type="button" id="saveWebhookBtn">Zapisz</button>
+      <button type="button" class="secondary" id="cancelWebhookBtn">Anuluj</button>
+    </div>
+  </div>
+  <label class="checkbox-row" style="text-transform: none; letter-spacing: 0; font-weight: 400;">
+    <input type="checkbox" id="rotate">
+    Rotacja — po każdej wysyłce przełącz na następny webhook
+  </label>
+  <div class="hint">Webhooki zapisywane lokalnie w przeglądarce (localStorage), nigdzie indziej nie trafiają.</div>
+
+  <div class="row">
+    <div>
+      <label for="username">Nazwa użytkownika</label>
+      <input type="text" id="username" placeholder="puste = nazwa webhooka">
+    </div>
+    <div>
+      <label for="avatarUrl">Avatar URL (opcjonalny)</label>
+      <input type="url" id="avatarUrl" placeholder="https://... (bezpośredni link do obrazka)">
+    </div>
+  </div>
+
+  <label for="content">Treść wiadomości</label>
+  <textarea id="content" placeholder="**Pogrubienie**, *kursywa*, `kod`... pisz i testuj formatowanie"></textarea>
+  <div class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> (lub <kbd>⌘</kbd>+<kbd>Enter</kbd>) — wyślij</div>
+
+  <details>
+    <summary>Embed (opcjonalny)</summary>
+    <div class="row">
+      <div>
+        <label for="embedTitle">Tytuł</label>
+        <input type="text" id="embedTitle" placeholder="Tytuł embeda">
+      </div>
+      <div style="flex: 0 0 auto;">
+        <label for="embedColor">Kolor</label>
+        <input type="color" id="embedColor" value="#5865f2">
+      </div>
+    </div>
+    <label for="embedDesc">Opis</label>
+    <textarea id="embedDesc" style="min-height: 90px;" placeholder="Opis embeda (obsługuje markdown)"></textarea>
+    <label for="embedFooter">Stopka</label>
+    <input type="text" id="embedFooter" placeholder="Tekst stopki">
+    <label for="embedImage">Obrazek (URL)</label>
+    <input type="url" id="embedImage" placeholder="https://...">
+  </details>
+
+  <div class="toolbar">
+    <button id="send">Wyślij</button>
+    <span id="status"></span>
+  </div>
+
+  <div class="cheatsheet">
+    <strong>Ściąga formatowania Discord:</strong>
+    <ul>
+      <li><code>**pogrubienie**</code>, <code>*kursywa*</code>, <code>__podkreślenie__</code>, <code>~~przekreślenie~~</code></li>
+      <li><code>`kod inline`</code>, <code>```js&#10;blok kodu&#10;```</code></li>
+      <li><code># Nagłówek</code>, <code>## Mniejszy</code>, <code>### Najmniejszy</code></li>
+      <li><code>&gt; cytat</code>, <code>&gt;&gt;&gt; cytat wieloliniowy</code></li>
+      <li><code>||spoiler||</code>, <code>- lista</code>, <code>1. lista numerowana</code></li>
+      <li><code>[link](https://example.com)</code> — działa tylko w embedach</li>
+      <li><code>&lt;t:1720000000:R&gt;</code> — znacznik czasu (relative), inne: <code>:f :F :d :D :t :T</code></li>
+    </ul>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const status = $('status');
+  const sendBtn = $('send');
+  const select = $('webhookSelect');
+  const rotateCheckbox = $('rotate');
+  const addForm = $('addForm');
+
+  let webhooks = JSON.parse(localStorage.getItem('webhooks') || '[]');
+
+  // migracja ze starej wersji (pojedynczy webhookUrl)
+  const legacyUrl = localStorage.getItem('webhookUrl');
+  if (legacyUrl && webhooks.length === 0) {
+    webhooks = [{ name: 'Webhook 1', url: legacyUrl }];
+    saveWebhooks();
+  }
+
+  function saveWebhooks() {
+    localStorage.setItem('webhooks', JSON.stringify(webhooks));
+  }
+
+  function renderSelect() {
+    select.innerHTML = '';
+    if (webhooks.length === 0) {
+      const opt = document.createElement('option');
+      opt.textContent = '— brak webhooków, dodaj pierwszy —';
+      opt.disabled = true;
+      opt.selected = true;
+      select.appendChild(opt);
+      return;
+    }
+    webhooks.forEach((w, i) => {
+      const opt = document.createElement('option');
+      opt.value = i;
+      opt.textContent = w.name;
+      select.appendChild(opt);
+    });
+    const saved = parseInt(localStorage.getItem('webhookIndex') || '0', 10);
+    select.selectedIndex = (saved >= 0 && saved < webhooks.length) ? saved : 0;
+  }
+
+  select.addEventListener('change', () => {
+    localStorage.setItem('webhookIndex', select.selectedIndex);
+  });
+
+  const usernameInput = $('username');
+  const avatarInput = $('avatarUrl');
+  usernameInput.value = localStorage.getItem('username') || '';
+  avatarInput.value = localStorage.getItem('avatarUrl') || '';
+  usernameInput.addEventListener('input', () => localStorage.setItem('username', usernameInput.value));
+  avatarInput.addEventListener('input', () => localStorage.setItem('avatarUrl', avatarInput.value.trim()));
+
+  rotateCheckbox.checked = localStorage.getItem('rotateEnabled') === '1';
+  rotateCheckbox.addEventListener('change', () => {
+    localStorage.setItem('rotateEnabled', rotateCheckbox.checked ? '1' : '0');
+  });
+
+  $('addWebhookBtn').addEventListener('click', () => {
+    addForm.hidden = false;
+    $('newName').focus();
+  });
+
+  $('cancelWebhookBtn').addEventListener('click', () => {
+    addForm.hidden = true;
+    $('newName').value = '';
+    $('newUrl').value = '';
+  });
+
+  $('saveWebhookBtn').addEventListener('click', () => {
+    const name = $('newName').value.trim();
+    const url = $('newUrl').value.trim();
+    if (!isValidWebhookUrl(url)) {
+      setStatus('Podaj poprawny webhook URL', 'err');
+      return;
+    }
+    webhooks.push({ name: name || `Webhook ${webhooks.length + 1}`, url });
+    saveWebhooks();
+    renderSelect();
+    select.selectedIndex = webhooks.length - 1;
+    localStorage.setItem('webhookIndex', select.selectedIndex);
+    addForm.hidden = true;
+    $('newName').value = '';
+    $('newUrl').value = '';
+    setStatus('Webhook dodany', 'ok');
+  });
+
+  $('delWebhookBtn').addEventListener('click', () => {
+    if (webhooks.length === 0) return;
+    const i = select.selectedIndex;
+    if (!confirm(`Usunąć webhook „${webhooks[i].name}"?`)) return;
+    webhooks.splice(i, 1);
+    saveWebhooks();
+    localStorage.setItem('webhookIndex', 0);
+    renderSelect();
+    setStatus('Webhook usunięty', 'ok');
+  });
+
+  function isValidWebhookUrl(url) {
+    return url.startsWith('https://discord.com/api/webhooks/') || url.startsWith('https://discordapp.com/api/webhooks/');
+  }
+
+  function setStatus(msg, cls) {
+    status.textContent = msg;
+    status.className = cls || '';
+  }
+
+  async function send() {
+    if (webhooks.length === 0) {
+      setStatus('Najpierw dodaj webhook', 'err');
+      return;
+    }
+    const hook = webhooks[select.selectedIndex];
+    const url = hook.url;
+    if (!isValidWebhookUrl(url)) {
+      setStatus('Wybrany webhook ma niepoprawny URL', 'err');
+      return;
+    }
+
+    const content = $('content').value;
+    const embedTitle = $('embedTitle').value.trim();
+    const embedDesc = $('embedDesc').value.trim();
+    const embedFooter = $('embedFooter').value.trim();
+    const embedImage = $('embedImage').value.trim();
+
+    const payload = {};
+    const username = usernameInput.value.trim();
+    if (username) payload.username = username;
+    const avatarUrl = avatarInput.value.trim();
+    if (avatarUrl) payload.avatar_url = avatarUrl;
+    if (content.trim()) payload.content = content;
+
+    if (embedTitle || embedDesc || embedFooter || embedImage) {
+      const embed = { color: parseInt($('embedColor').value.slice(1), 16) };
+      if (embedTitle) embed.title = embedTitle;
+      if (embedDesc) embed.description = embedDesc;
+      if (embedFooter) embed.footer = { text: embedFooter };
+      if (embedImage) embed.image = { url: embedImage };
+      payload.embeds = [embed];
+    }
+
+    if (!payload.content && !payload.embeds) {
+      setStatus('Wiadomość jest pusta', 'err');
+      return;
+    }
+
+    sendBtn.disabled = true;
+    setStatus('Wysyłanie...');
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        setStatus(`Wysłano ✓ (${hook.name})`, 'ok');
+        if (rotateCheckbox.checked && webhooks.length > 1) {
+          select.selectedIndex = (select.selectedIndex + 1) % webhooks.length;
+          localStorage.setItem('webhookIndex', select.selectedIndex);
+        }
+      } else {
+        const body = await res.text();
+        setStatus(`Błąd ${res.status}: ${body.slice(0, 200)}`, 'err');
+      }
+    } catch (e) {
+      setStatus('Błąd sieci: ' + e.message, 'err');
+    } finally {
+      sendBtn.disabled = false;
+    }
+  }
+
+  renderSelect();
+  sendBtn.addEventListener('click', send);
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send();
+  });
+</script>
+</body>
+</html>
